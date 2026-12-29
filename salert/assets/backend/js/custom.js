@@ -207,7 +207,7 @@ jQuery(document).ready(function ($) {
 		var url = $(this).val();
 		var $thumb = $(this).closest('.single-product').find('.salert-product-thumb');
 		if (url) {
-			$thumb.html('<img src="' + url + '" alt="">');
+			$thumb.empty().append($('<img>', { src: url, alt: '' }));
 		} else {
 			$thumb.empty();
 		}

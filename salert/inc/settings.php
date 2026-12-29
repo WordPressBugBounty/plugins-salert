@@ -568,63 +568,82 @@ class Salert_Admin_Settings {
 		 * @since 1.2.3
 		 * Sanitize array or string
 		 * */
-		public function sanitize_form_setting_array($input){
+		public function sanitize_form_setting_array($input, $group = ''){
 
 			if( is_string($input) ){
 				$input = sanitize_text_field($input);
 			}elseif( is_array($input) ){
 				foreach ( $input as $key => $value ) {
 					if ( is_array($value) ) {
-						$value = self::sanitize_form_setting_array($value);
+						$input[$key] = self::sanitize_form_setting_array($value, $key);
+					}
+					elseif ( in_array( $group, array( 'url', 'link' ), true ) ) {
+						// sanitize_text_field() would strip percent-encoded characters from URLs.
+						$input[$key] = esc_url_raw($value);
 					}
 					else {
-						$value = sanitize_text_field($value);
+						$input[$key] = sanitize_text_field($value);
 					}
 				}
 			}
 			return $input;
 		}
 
+	/**
+	 * Return a non-negative number, or an empty string (meaning "not set") for anything else.
+	 */
+	public static function sanitize_number( $value ) {
+		return is_numeric( $value ) && $value >= 0 ? $value + 0 : '';
+	}
+
 	public function salert_save_settings_with_ajax(){
-		if( isset( $_POST['fields'] ) ) {
-			parse_str( $_POST['fields'], $settings );
-		}else {
+		check_ajax_referer('salert_ajax_nonce_wpop','security');
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( null, 403 );
+		}
+
+		if ( ! isset( $_POST['fields'] ) ) {
 			return;
 		}
 
+		// Sanitizing the URL-encoded string itself would strip its %XX sequences, so each parsed value is sanitized below.
+		parse_str( wp_unslash( $_POST['fields'] ), $settings ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every field is sanitized individually below.
+
+		$separator = sanitize_text_field($settings['text-separator']);
+
 		$this->salert_settings = array(
 			'popup-enable' 				=> (int) isset($settings['popup-enable']),
-		    'popup-start-time' 			=> sanitize_text_field($settings['popup-start-time']),
-		    'popup-stay-time' 			=> sanitize_text_field($settings['popup-stay-time']),
-		    'popup-time-interval-from' 	=> sanitize_text_field($settings['popup-time-interval-from']),
-		    'popup-time-interval-to' 	=> sanitize_text_field($settings['popup-time-interval-to']),
+		    'popup-start-time' 			=> self::sanitize_number($settings['popup-start-time']),
+		    'popup-stay-time' 			=> self::sanitize_number($settings['popup-stay-time']),
+		    'popup-time-interval-from' 	=> self::sanitize_number($settings['popup-time-interval-from']),
+		    'popup-time-interval-to' 	=> self::sanitize_number($settings['popup-time-interval-to']),
 		    'popup-position' 			=> sanitize_text_field($settings['popup-position']),
 		    'popup-animation' 			=> sanitize_text_field($settings['popup-animation']),
 		    'image-position' 			=> sanitize_text_field($settings['image-position']),
 		    'image-style' 				=> sanitize_text_field($settings['image-style']),
 		    'bg-color' 					=> sanitize_hex_color($settings['bg-color']),
-		    'container-width' 			=> sanitize_text_field($settings['container-width']),
-		    'inner-padding' 			=> sanitize_text_field($settings['inner-padding']),
+		    'container-width' 			=> self::sanitize_number($settings['container-width']),
+		    'inner-padding' 			=> self::sanitize_number($settings['inner-padding']),
 			'border-enable' 			=> (int) isset($settings['border-enable']),
 			'border-color' 				=> sanitize_hex_color($settings['border-color']),
-			'border-width' 				=> sanitize_text_field($settings['border-width']),
-			'border-radius' 			=> sanitize_text_field($settings['border-radius']),
+			'border-width' 				=> self::sanitize_number($settings['border-width']),
+			'border-radius' 			=> self::sanitize_number($settings['border-radius']),
 			'text-color' 				=> sanitize_hex_color($settings['text-color']),
-			'font-size' 				=> sanitize_text_field($settings['font-size']),
-			'text-transform' 			=> sanitize_text_field($settings['text-transform']),
+			'font-size' 				=> self::sanitize_number($settings['font-size']),
+			'text-transform' 			=> sanitize_key($settings['text-transform']),
 		    'popup-names' 				=> sanitize_text_field($settings['popup-names']),
 			'popup-countries' 			=> sanitize_text_field($settings['popup-countries']),
 			'popup-timeperiod' 			=> sanitize_text_field($settings['popup-timeperiod']),
 			'popup-timeago' 			=> sanitize_text_field($settings['popup-timeago']),
-			'popup-products' 			=> self::sanitize_form_setting_array($settings['popup-products']),
-			'product-count' 			=> sanitize_text_field($settings['product-count']),
+			'popup-products' 			=> isset($settings['popup-products']) ? self::sanitize_form_setting_array($settings['popup-products']) : array(),
+			'product-count' 			=> self::sanitize_number($settings['product-count']),
 			'popup-contents' 			=> wp_kses_post($settings['popup-contents']),
 			'close-btn' 				=> sanitize_text_field($settings['close-btn']),
 			'enable-resp' 				=> (int) isset($settings['enable-resp']),
 			'box-shadow'				=> (int) isset($settings['box-shadow']),
-			'text-separator' 			=> sanitize_text_field($settings['text-separator'])
+			'text-separator' 			=> '' !== $separator ? $separator : ','
 		);
-		check_ajax_referer('salert_ajax_nonce_wpop','security');
 		update_option( 'salert_save_settings', $this->salert_settings );
 		wp_send_json_success();
 	}

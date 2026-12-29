@@ -35,15 +35,15 @@ switch ($popup_imgposition) {
             $imgFloat = '';
     }
 $bg_color = $salert_settings['bg-color'];
-$cont_width = $salert_settings['container-width'];
-$inner_pad = $salert_settings['inner-padding'];
+$cont_width = Salert_Admin_Settings::sanitize_number($salert_settings['container-width']);
+$inner_pad = Salert_Admin_Settings::sanitize_number($salert_settings['inner-padding']);
 $text_color = $salert_settings['text-color'];
-$font_size =  $salert_settings['font-size'];
-$text_transform = $salert_settings['text-transform'];
+$font_size =  Salert_Admin_Settings::sanitize_number($salert_settings['font-size']);
+$text_transform = sanitize_key($salert_settings['text-transform']);
 $border_enable = $salert_settings['border-enable'];
 $border_color = $salert_settings['border-color'];
-$border_width = $salert_settings['border-width'];
-$border_radius = $salert_settings['border-radius'];
+$border_width = Salert_Admin_Settings::sanitize_number($salert_settings['border-width']);
+$border_radius = Salert_Admin_Settings::sanitize_number($salert_settings['border-radius']);
 $resp = $salert_settings['enable-resp'];
 if( $resp == 1 ) {
 	$display = 'block';

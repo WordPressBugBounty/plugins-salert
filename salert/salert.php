@@ -4,8 +4,7 @@ defined( 'ABSPATH' ) or die( 'No script kiddies please!' );
   Plugin Name: Salert
   Plugin URI:  https://wpoperation.com/plugins/salert/
   Description: Boost trust and conversions with beautiful sales notification popups. Show recent purchases as social proof, with or without WooCommerce.
-  Version:     1.3.2
-  Tested up to: 7.1.1
+  Version:     1.3.3
   Author:      WPoperation
   Author URI:  https://wpoperation.com/
   License:     GPL2 or later
@@ -21,7 +20,7 @@ defined('SALERT_BACK_CSS_DIR') or define('SALERT_BACK_CSS_DIR',plugin_dir_url(__
 defined('SALERT_BACK_JS_DIR') or define('SALERT_BACK_JS_DIR',plugin_dir_url(__FILE__).'assets/backend/js');
 defined('SALERT_PATH') or define('SALERT_PATH',plugin_dir_path(__FILE__));
 defined('SALERT_DIR') or define('SALERT_DIR',plugin_dir_url(__FILE__));
-defined('SALERT_VERSION') or define('SALERT_VERSION','1.3.2');
+defined('SALERT_VERSION') or define('SALERT_VERSION','1.3.3');
 /*
 **Require File Directories
 */
@@ -33,7 +32,7 @@ if(!class_exists('Salert')){
        
        // Construtor to load all hooks
 	    public function __construct(){
-	        add_action( 'init', array($this,'salert_init') );
+	      
 	        add_action( 'admin_enqueue_scripts',array($this,'register_backend_assets') );
             $salert_settings = get_option('salert_save_settings');
             $show_popup = isset($salert_settings['popup-enable']) ? $salert_settings['popup-enable'] : 0;
@@ -48,10 +47,7 @@ if(!class_exists('Salert')){
             add_filter( 'plugin_action_links_' . plugin_basename(__FILE__), array($this,'salert_pro_plugin_action_links') ); 
 	    }
 
-  		// Register Text Domain
-  		public function salert_init(){
-  		   load_plugin_textdomain( 'salert', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' ); 
-  		}
+  		
 
        //Registering of backend js and css
         public function register_backend_assets() {
@@ -92,7 +88,7 @@ if(!class_exists('Salert')){
             $salert_settings = get_option('salert_save_settings');
             ?>
             <div id="salertWrapper" class="sale_alert_wrapper">
-                <div class="popup_position <?php echo $salert_settings['popup-position'];?>">
+                <div class="popup_position <?php echo esc_attr($salert_settings['popup-position']);?>">
                     <div class="popup_box">
                         <div class="popup_template animated clearfix" id="popup_template" style="display: none;">
                             <!-- Content will be loaded dynamically through ajax -->

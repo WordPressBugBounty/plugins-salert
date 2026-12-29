@@ -2,9 +2,9 @@
 Contributors: wpoperations
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
-Tested up to: 7.1.1
+Tested up to: 7.2
 Tags: sales notification, woocommerce, social proof, popup notification, recent sales
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 
 Boost trust and conversions with beautiful sales notification popups. Show recent purchases as social proof, with or without WooCommerce.
 
@@ -87,6 +87,10 @@ Yes. Full WPML and Polylang support is included in Pro.
 Create a ticket at [wpoperation.com/contact](https://wpoperation.com/contact).
 
 == Changelog ==
+
+= 1.3.3 =
+- Tested with latest version of WordPress.
+- Minor bugs fixed.
 
 = 1.3.2 =
 - Refined plugin dashboard.

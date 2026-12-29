@@ -13,7 +13,13 @@ $salert_settings = get_option( 'salert_save_settings');
 $image_position = $salert_settings['image-position'];
 $image_style = $salert_settings['image-style'];
 
-$sep = isset($salert_settings['text-separator']) ? $salert_settings['text-separator'] : ',';
+// explode() throws a fatal error on an empty separator.
+$sep = isset($salert_settings['text-separator']) && '' !== $salert_settings['text-separator'] ? $salert_settings['text-separator'] : ',';
+
+// Values placed in the message are plain text: no HTML, no attribute breakout, no shortcodes.
+$salert_plain_text = function( $value ) {
+	return strtr( esc_html( wp_strip_all_tags( $value ) ), array( '[' => '&#91;', ']' => '&#93;' ) );
+};
 //Random Names
 $rand_name = $salert_settings['popup-names'];
 $text_array = $arr_history = explode($sep,$rand_name);
@@ -27,12 +33,12 @@ $key = array_rand($country_array,1);
 $country =  $country_array[$key];
 
 //Random Times
-$time = mt_rand(1,15);
+$time = wp_rand(1,15);
 $time_periods = $salert_settings['popup-timeperiod'];
 $min_hr = explode($sep,$time_periods);
 $timespend = array_rand($min_hr,1);
 $ago = $salert_settings['popup-timeago'];
-$time = '<small class="time">'.esc_attr($time).' '.esc_html($min_hr[$timespend]).' '.esc_html($ago).'</small>';
+$time = '<small class="time">'.esc_attr($time).' '.$salert_plain_text($min_hr[$timespend]).' '.$salert_plain_text($ago).'</small>';
 
 //Random products
 $popup_product = $salert_settings['popup-products'];
@@ -50,8 +56,8 @@ if( !empty($product_array)){
     $product_url = '';
 }
 
-$popup_contents = $salert_settings['popup-contents'];
-$final_content  = strtr($popup_contents, array("[name]"=>$name, "[country]"=>$country, "[product]"=>$product_name, "[time]"=>$time));
+$popup_contents = wp_kses_post($salert_settings['popup-contents']);
+$final_content  = strtr($popup_contents, array("[name]"=>$salert_plain_text($name), "[country]"=>$salert_plain_text($country), "[product]"=>$salert_plain_text($product_name), "[time]"=>$time));
 
 ?>
 
